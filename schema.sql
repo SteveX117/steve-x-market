@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price REAL NOT NULL DEFAULT 0, icon TEXT NOT NULL DEFAULT '✦', tag TEXT NOT NULL DEFAULT 'Digital product', description TEXT NOT NULL DEFAULT '', sort_order INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO settings(key,value) VALUES ('announcement','⚡ Welcome to Steve X Market — digital products and new drops.'),('eventTitle','New season. New upgrades.'),('eventText','Check back for exclusive releases and special offers.'),('whatsapp','');
+INSERT INTO products(name,price,icon,tag,description,sort_order) SELECT 'Digital Essentials',9.99,'⚡','Instant access','A curated digital product for your everyday setup.',1 WHERE NOT EXISTS (SELECT 1 FROM products);
+INSERT INTO products(name,price,icon,tag,description,sort_order) SELECT 'Premium Access',14.99,'✧','Popular','Unlock more features with a premium digital option.',2 WHERE (SELECT COUNT(*) FROM products)=1;
+INSERT INTO products(name,price,icon,tag,description,sort_order) SELECT 'Creator Pack',19.99,'◈','Featured','Digital tools and resources to upgrade your workflow.',3 WHERE (SELECT COUNT(*) FROM products)=2;
