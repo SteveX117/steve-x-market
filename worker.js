@@ -9,4 +9,4 @@ if(p.startsWith("/api/admin/")){if(!(await admin(req,env)))return json({error:"U
 if(p==="/api/admin/settings"&&req.method==="PUT"){const d=await req.json();for(const [k,v] of Object.entries(d))await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,String(v)).run();return json({ok:true});}
 if(p==="/api/admin/products"&&req.method==="POST"){const d=await req.json();await env.DB.prepare("INSERT INTO products(name,price,icon,tag,description,sort_order) VALUES(?,?,?,?,?,?)").bind(d.name,d.price,d.icon||"✦",d.tag||"Digital product",d.desc||"",d.sort_order||0).run();return json({ok:true});}
 const m=p.match(/^\/api\/admin\/products\/(\d+)$/);if(m&&req.method==="PUT"){const d=await req.json();await env.DB.prepare("UPDATE products SET name=?,price=?,icon=?,tag=?,description=?,sort_order=? WHERE id=?").bind(d.name,d.price,d.icon,d.tag,d.desc,d.sort_order||0,m[1]).run();return json({ok:true});}if(m&&req.method==="DELETE"){await env.DB.prepare("DELETE FROM products WHERE id=?").bind(m[1]).run();return json({ok:true});}}
-return json({error:"Not found"},404)}};
+return env.ASSETS.fetch(req)}};
