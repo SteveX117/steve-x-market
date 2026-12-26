@@ -1,5 +1,16 @@
 name = "steve-x-market"
+main = "worker.js"
 compatibility_date = "2026-12-26"
 
 [assets]
 directory = "./"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "steve-x-market"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID"
