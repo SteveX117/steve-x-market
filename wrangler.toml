@@ -13,4 +13,4 @@ database_name = "steve-x-market-db"
 database_id = "92d454d0-97ec-4f62-9d82-989f1c0e69b1"
 
 [vars]
-GOOGLE_CLIENT_ID = "REPLACE_WITH_YOUR_GOOGLE_OAUTH_CLIENT_ID"
+GOOGLE_CLIENT_ID = "970639374010-an0vls7n5tmugmrqkkvqssl8vc9poae2.apps.googleusercontent.com"
