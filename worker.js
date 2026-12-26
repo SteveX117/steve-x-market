@@ -1,0 +1,12 @@
+const OWNER="steveexe67@gmail.com";
+const cors={ "Content-Type":"application/json","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Allow-Methods":"GET,POST,PUT,DELETE,OPTIONS" };
+const json=(x,s=200)=>new Response(JSON.stringify(x),{status:s,headers:cors});
+async function admin(req,env){const token=(req.headers.get("Authorization")||"").replace(/^Bearer /,"");if(!token)return false;try{const r=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(token));if(!r.ok)return false;const u=await r.json();return u.email===OWNER&&u.email_verified==="true"&&u.aud===env.GOOGLE_CLIENT_ID;}catch{return false}}
+export default {async fetch(req,env){if(req.method==="OPTIONS")return new Response(null,{headers:cors});const url=new URL(req.url),p=url.pathname;
+if(p==="/api/config"&&req.method==="GET"){const rows=await env.DB.prepare("SELECT key,value FROM settings").all();const settings=Object.fromEntries(rows.results.map(x=>[x.key,x.value]));const products=await env.DB.prepare("SELECT id,name,price,icon,tag,description AS desc FROM products ORDER BY sort_order,id").all();return json({settings,products:products.results});}
+if(p==="/api/auth"&&req.method==="POST")return json({admin:await admin(req,env),owner:OWNER});
+if(p.startsWith("/api/admin/")){if(!(await admin(req,env)))return json({error:"Unauthorized. Owner Google account required."},401);
+if(p==="/api/admin/settings"&&req.method==="PUT"){const d=await req.json();for(const [k,v] of Object.entries(d))await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,String(v)).run();return json({ok:true});}
+if(p==="/api/admin/products"&&req.method==="POST"){const d=await req.json();await env.DB.prepare("INSERT INTO products(name,price,icon,tag,description,sort_order) VALUES(?,?,?,?,?,?)").bind(d.name,d.price,d.icon||"✦",d.tag||"Digital product",d.desc||"",d.sort_order||0).run();return json({ok:true});}
+const m=p.match(/^\/api\/admin\/products\/(\d+)$/);if(m&&req.method==="PUT"){const d=await req.json();await env.DB.prepare("UPDATE products SET name=?,price=?,icon=?,tag=?,description=?,sort_order=? WHERE id=?").bind(d.name,d.price,d.icon,d.tag,d.desc,d.sort_order||0,m[1]).run();return json({ok:true});}if(m&&req.method==="DELETE"){await env.DB.prepare("DELETE FROM products WHERE id=?").bind(m[1]).run();return json({ok:true});}}
+return json({error:"Not found"},404)}};
